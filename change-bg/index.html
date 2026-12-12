@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Change BG - Instant Background Remover & Editor</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#" class="logo" id="resetLogo">
+        <span class="logo-icon">✨</span>
+        <span class="logo-text">Change <span>BG</span></span>
+      </a>
+      <nav class="nav-links">
+        <span class="badge">100% Free & Automatic</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main-section">
+    <div class="container">
+      <!-- Hero / Upload Box (Shown initially) -->
+      <section id="uploadSection" class="upload-hero">
+        <div class="hero-header">
+          <h1>Remove & Change Image Background Automatically</h1>
+          <p>Upload your photo and get a clean, transparent PNG in seconds. Add solid colors, gradients, or custom background images.</p>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+          <input type="file" id="imageInput" accept="image/png, image/jpeg, image/webp" hidden />
+          <div class="drop-content">
+            <div class="upload-icon-circle">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <button type="button" id="uploadTriggerBtn" class="btn-primary-large">
+              Upload Photo
+            </button>
+            <p class="drop-hint">or drag & drop a photo here (JPG, PNG, WEBP)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Processing Loader -->
+      <section id="loaderSection" class="loader-box hidden">
+        <div class="spinner"></div>
+        <h3 id="loaderTitle">Removing Background...</h3>
+        <p id="loaderSub">AI model is processing your image right inside your browser. First run may take a few seconds.</p>
+        <div class="progress-bar-wrap">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+      </section>
+
+      <!-- Editor Workspace (Shown after background removal) -->
+      <section id="editorSection" class="editor-workspace hidden">
+        <div class="editor-topbar">
+          <button type="button" id="newUploadBtn" class="btn-outline">
+            + Upload Another Photo
+          </button>
+          <div class="top-actions">
+            <button type="button" id="toggleCompareBtn" class="btn-secondary">
+              Hold to See Original
+            </button>
+            <button type="button" id="downloadBtn" class="btn-download">
+              Download HD PNG
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <!-- Left: Live Canvas Preview -->
+          <div class="preview-card">
+            <div class="canvas-wrapper" id="canvasWrapper">
+              <canvas id="previewCanvas"></canvas>
+              <img id="originalCompareImg" class="compare-overlay hidden" alt="Original Photo" />
+            </div>
+            <div class="preview-footer">
+              <span id="imageDimensions">Ready to download</span>
+              <span class="tip-text">Transparent PNG by default</span>
+            </div>
+          </div>
+
+          <!-- Right: Add Background Controls -->
+          <div class="controls-card">
+            <h2 class="panel-title">Add Background</h2>
+            <p class="panel-subtitle">Choose transparent, solid colors, gradients, or upload your own background photo.</p>
+
+            <!-- Mode Tabs -->
+            <div class="control-tabs">
+              <button type="button" class="tab-btn active" data-tab="transparent">Transparent</button>
+              <button type="button" class="tab-btn" data-tab="colors">Colors</button>
+              <button type="button" class="tab-btn" data-tab="gradients">Gradients</button>
+              <button type="button" class="tab-btn" data-tab="customBg">Photo BG</button>
+            </div>
+
+            <!-- Tab 1: Transparent -->
+            <div id="tab-transparent" class="tab-panel active">
+              <div class="transparent-box selected-option" id="setTransparentBtn">
+                <div class="checker-swatch"></div>
+                <div>
+                  <strong>No Background (Transparent)</strong>
+                  <p>Best for editing, thumbnails, stickers & logos</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Solid Colors -->
+            <div id="tab-colors" class="tab-panel">
+              <label class="section-label">Pick Any Custom Color</label>
+              <div class="custom-color-row">
+                <input type="color" id="customColorPicker" value="#3b82f6" />
+                <span id="colorHexLabel">#3B82F6</span>
+              </div>
+
+              <label class="section-label">Preset Colors</label>
+              <div class="swatch-grid" id="colorSwatches">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Tab 3: Gradients -->
+            <div id="tab-gradients" class="tab-panel">
+              <label class="section-label">Modern Gradients</label>
+              <div class="swatch-grid" id="gradientSwatches">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Tab 4: Upload Custom Background Photo -->
+            <div id="tab-customBg" class="tab-panel">
+              <label class="section-label">Upload Custom Background Image</label>
+              <input type="file" id="bgImageInput" accept="image/png, image/jpeg, image/webp" hidden />
+              <button type="button" id="uploadBgBtn" class="btn-upload-bg">
+                📁 Choose Background Photo
+              </button>
+              <p class="small-note">Upload any scenery, studio, or office photo to place behind your subject.</p>
+
+              <div id="bgBlurControl" class="blur-control hidden">
+                <div class="blur-header">
+                  <label for="bgBlurRange">Background Blur</label>
+                  <span id="blurValueText">0px</span>
+                </div>
+                <input type="range" id="bgBlurRange" min="0" max="20" value="0" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 <strong>Change BG</strong> — Fast, Private & Automatic Background Remover.</p>
+    </div>
+  </footer>
+
+  <!-- Main Module Script -->
+  <script type="module" src="script.js"></script>
+</body>
+</html>
